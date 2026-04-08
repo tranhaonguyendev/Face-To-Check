@@ -102,7 +102,6 @@ def get_face_encodings(image, face_locations=None):
 
 
 def distance_compare_faces(face_encoding, known_encodings, tolerance=0.6):
-    
     if not known_encodings or face_encoding is None:
         return None, float('inf')
     
