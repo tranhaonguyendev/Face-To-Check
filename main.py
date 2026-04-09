@@ -112,7 +112,7 @@ async def scan_attendance(payload: ScanPayload):
 def main():
     parser = argparse.ArgumentParser(description="Face2Get")
     parser.add_argument(
-        "--register",
+        "-js-register",
         nargs=2,
         metavar=("TEN", "SO_BAO_DANH"),
         help="Đăng ký khuôn mặt",
