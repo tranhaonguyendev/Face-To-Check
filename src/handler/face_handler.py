@@ -63,14 +63,15 @@ if not os.environ.get("QT_QPA_FONTDIR"):
 
 import cv2
 
-
-from env.config import (
-    FACE_CAPTURE_MIN_SIZE,
-    FACE_CAPTURE_STABLE_FRAMES,
-    WEBCAM_DEVICE_ID,
-    WINDOW_TITLE_REGISTER,
-)
 from src.libs.dlib_face import get_face_locations, get_face_encodings, distance_compare_faces
+from src.libs.json_config import load_config
+
+
+CONFIG = load_config()
+FACE_CAPTURE_MIN_SIZE = CONFIG["FACE_CAPTURE_MIN_SIZE"]
+FACE_CAPTURE_STABLE_FRAMES = CONFIG["FACE_CAPTURE_STABLE_FRAMES"]
+WEBCAM_DEVICE_ID = CONFIG["WEBCAM_DEVICE_ID"]
+WINDOW_TITLE_REGISTER = CONFIG["WINDOW_TITLE_REGISTER"]
 
 
 class FaceHandler:
@@ -139,6 +140,12 @@ class FaceHandler:
 
         normalized.sort(key=lambda box: (box[2] - box[0]) * (box[1] - box[3]), reverse=True)
         return normalized
+
+    def get_preview_face_locations(self, rgb_frame):
+        return self._normalize_face_locations(
+            self._detect_faces_for_preview(rgb_frame),
+            rgb_frame.shape,
+        )
         
     def capture_face(self, timeout=None, window_title=None):
         

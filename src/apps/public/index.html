@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face2Get Attendance</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="layout">
+      <section class="panel camera-shell">
+        <div class="camera-frame">
+          <video id="camera" autoplay playsinline muted></video>
+          <div id="camera-placeholder" class="camera-placeholder">Cho phép truy cập camera để báo danh ngay trên website.</div>
+        </div>
+        <div class="actions">
+          <button id="scan-button">Báo danh</button>
+        </div>
+        <p id="message" class="message idle">Sẵn sàng báo danh.</p>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <strong>Danh sách đã báo danh</strong>
+          <span class="count-chip" id="attendance-count">0 người</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Họ tên</th>
+              <th>Số báo danh</th>
+              <th>Ngày</th>
+              <th>Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-body">
+            <tr><td class="empty" colspan="4">Chưa có ai báo danh.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

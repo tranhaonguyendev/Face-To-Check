@@ -2,11 +2,14 @@ from pymongo import MongoClient
 import numpy as np
 from datetime import datetime
 
-from env.config import (
-    MONGODB_COLLECTION,
-    MONGODB_CONNECTION_STRING,
-    MONGODB_DATABASE,
-)
+from src.libs.json_config import load_config
+
+
+CONFIG = load_config()
+MONGODB_COLLECTION = CONFIG["MONGODB_COLLECTION"]
+MONGODB_CONNECTION_STRING = CONFIG["MONGODB_CONNECTION_STRING"]
+MONGODB_DATABASE = CONFIG["MONGODB_DATABASE"]
+ATTENDANCE_COLLECTION = CONFIG["ATTENDANCE_COLLECTION"]
 
 
 class MongoHandler:
@@ -15,6 +18,7 @@ class MongoHandler:
         self.client = None
         self.db = None
         self.collection = None
+        self.attendance_collection = None
         self.connected = False
         self.connect()
     
@@ -27,6 +31,7 @@ class MongoHandler:
             self.client.admin.command('ping')
             self.db = self.client[MONGODB_DATABASE]
             self.collection = self.db[MONGODB_COLLECTION]
+            self.attendance_collection = self.db[ATTENDANCE_COLLECTION]
             self.connected = True
             print("Kết nối MongoDB thành công")
             return True
@@ -34,6 +39,7 @@ class MongoHandler:
             self.client = None
             self.db = None
             self.collection = None
+            self.attendance_collection = None
             print(f"Lỗi kết nối MongoDB: {e}")
             return False
 
@@ -53,6 +59,16 @@ class MongoHandler:
         
         if self.client:
             self.client.close()
+
+    def get_registered_count(self):
+        if not self._require_connection():
+            return 0
+
+        try:
+            return self.collection.count_documents({})
+        except Exception as e:
+            print(f"Lỗi đếm danh sách đã đăng ký: {e}")
+            return 0
     
     def save_face(self, name, student_id, face_encoding):
         
@@ -101,6 +117,60 @@ class MongoHandler:
         except Exception as e:
             print(f"Lỗi lấy dữ liệu khuôn mặt: {e}")
             return [], []
+
+    def mark_attendance(self, name, student_id, distance=None):
+        if not self._require_connection():
+            return None
+
+        try:
+            now = datetime.now()
+            attendance_date = now.strftime("%Y-%m-%d")
+            payload = {
+                "name": name,
+                "student_id": student_id,
+                "attendance_date": attendance_date,
+                "checked_in_at": now,
+            }
+            if distance is not None:
+                payload["distance"] = float(distance)
+
+            self.attendance_collection.update_one(
+                {"student_id": student_id, "attendance_date": attendance_date},
+                {"$set": payload},
+                upsert=True,
+            )
+            return payload
+        except Exception as e:
+            print(f"Lỗi lưu báo danh: {e}")
+            return None
+
+    def get_attendance_list(self, limit=50):
+        if not self._require_connection():
+            return []
+
+        try:
+            records = list(
+                self.attendance_collection.find({}, {"_id": 0})
+                .sort("checked_in_at", -1)
+                .limit(limit)
+            )
+            return records
+        except Exception as e:
+            print(f"Lỗi lấy danh sách báo danh: {e}")
+            return []
+
+    def get_attendance_count_today(self):
+        if not self._require_connection():
+            return 0
+
+        try:
+            attendance_date = datetime.now().strftime("%Y-%m-%d")
+            return self.attendance_collection.count_documents(
+                {"attendance_date": attendance_date}
+            )
+        except Exception as e:
+            print(f"Lỗi đếm danh sách báo danh: {e}")
+            return 0
     
     def get_face_by_id(self, face_id):
         
